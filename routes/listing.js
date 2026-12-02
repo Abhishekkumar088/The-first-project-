@@ -17,6 +17,7 @@ const { storage } = require("../cloudConfig.js");
 const upload = multer({ storage });
 
 // for search bar 
+
 router.get("/search", async (req, res) => {
   try {
     let { query } = req.query;
@@ -38,7 +39,8 @@ router.get("/search", async (req, res) => {
 
     res.render("listings/index.ejs", {
       allListings,
-      selectedCategory: null
+      selectedCategory: null,
+      searchQuery: query
     });
 
   } catch (error) {
@@ -46,6 +48,7 @@ router.get("/search", async (req, res) => {
     res.redirect("/listings");
   }
 });
+
 
 
 
