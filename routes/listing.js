@@ -18,6 +18,7 @@ const upload = multer({ storage });
 
 // for search bar 
 
+
 router.get("/search", async (req, res) => {
   try {
     let { query } = req.query;
@@ -45,9 +46,11 @@ router.get("/search", async (req, res) => {
 
   } catch (error) {
     console.log("Search Error:", error);
+    req.flash("error", "Something went wrong while searching!");
     res.redirect("/listings");
   }
 });
+
 
 
 
