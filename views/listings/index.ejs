@@ -67,6 +67,82 @@
   }
 </style>
 
+
+<!-- Search result message -->
+<% if (typeof searchQuery !== "undefined" && searchQuery) { %>
+  <div class="mt-4 mb-3">
+    <h4>Search results for: "<%= searchQuery %>"</h4>
+    <p class="text-muted">
+      <%= allListings.length %> destinations found
+    </p>
+    <a href="/listings" class="btn btn-outline-dark btn-sm">
+      Clear Search
+    </a>
+  </div>
+<% } %>
+
+<!-- No results message -->
+<% if (allListings.length === 0) { %>
+
+  <div class="text-center mt-5">
+    <i class="fa-solid fa-magnifying-glass fa-3x mb-3"></i>
+
+    <h3>No destinations found!</h3>
+
+    <p class="text-muted">
+      Sorry, we couldn't find any matching destinations.
+      Try searching for another place.
+    </p>
+
+    <a href="/listings" class="btn btn-dark">
+      Explore All Listings
+    </a>
+  </div>
+
+<% } else { %>
+
+  <!-- Display Listings -->
+  <div class="row row-cols-lg-3 row-cols-md-3 row-cols-sm-1 mt-3">
+
+    <% for (let listing of allListings) { %>
+
+      <a href="/listings/<%= listing._id %>" class="listing_link">
+
+        <div class="card col listing-card">
+
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="<%= listing.title %>"
+            style="height: 20rem"
+          />
+
+          <div class="card-img-overlay"></div>
+
+          <div class="card-body">
+
+            <p class="card-text">
+              <b><%= listing.title %></b>
+              <br />
+
+              &#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %>
+              /night
+
+              <i class="tax-info">&nbsp; +18% GST</i>
+            </p>
+
+          </div>
+        </div>
+
+      </a>
+
+    <% } %>
+
+  </div>
+
+<% } %>
+
+
 <div id="filters">
   <!-- Trending -->
   <div class="filter <%= selectedCategory === 'Trending' ? 'active' : '' %>">
