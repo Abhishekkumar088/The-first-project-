@@ -1,16 +1,19 @@
+
 <% layout("/layouts/boilerplate") %>
 
 <style>
+  /* Category filters */
   #filters {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 1.5rem;
     overflow-x: auto;
   }
 
   .filter {
+    flex: 0 0 auto;
     text-align: center;
-    margin-right: 2rem;
     margin-top: 2rem;
     opacity: 0.7;
     transition: opacity 0.3s;
@@ -18,8 +21,9 @@
 
   .filter.active {
     opacity: 1;
-    border-bottom: 2px solid #ff385c; /* Airbnb style underline */
+    border-bottom: 2px solid #ff385c;
   }
+
   .filter:hover {
     opacity: 1;
     cursor: pointer;
@@ -27,12 +31,15 @@
 
   .filter p {
     font-size: 0.8rem;
+    margin-bottom: 0.5rem;
   }
 
   .filter a {
     text-decoration: none;
+    color: inherit;
   }
 
+  /* Tax information */
   .tax-info {
     display: none;
   }
@@ -40,48 +47,186 @@
   .tax-toggle {
     border: 1px solid black;
     border-radius: 1rem;
-    height: 3.25rem;
+    min-height: 3.25rem;
     padding: 10px;
+    margin-top: 2rem;
     margin-left: 1rem;
     display: flex;
     align-items: center;
+    flex: 0 0 auto;
   }
 
+  /* Tablet */
   @media (max-width: 1000px) {
     .tax-toggle {
       display: none;
     }
   }
-  @media (max-width: 999px) and (min-width: 501px) {
+
+  /* Mobile */
+  @media (max-width: 500px) {
     #filters {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      gap: 1.2rem;
+    }
+
+    .filter {
+      margin-top: 1rem;
+    }
+
+    .filter p {
+      white-space: nowrap;
     }
   }
 
-  @media (max-width: 500px) {
-    #filters {
-      display: none;
-    }
+  /* Listing cards */
+  .listing-card {
+    border: none !important;
+    margin-bottom: 2rem;
+  }
+
+  .listing-card img {
+    width: 100%;
+    object-fit: cover;
+    border-radius: 1rem;
+  }
+
+  .listing_link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .listing_link:hover {
+    color: inherit;
   }
 </style>
 
 
-<!-- Search result message -->
+<!-- CATEGORY FILTERS -->
+
+<div id="filters">
+
+  <!-- Trending -->
+  <div class="filter <%= selectedCategory === 'Trending' ? 'active' : '' %>">
+    <a href="/listings?category=Trending">
+      <i class="fa-solid fa-fire"></i>
+      <p>Trending</p>
+    </a>
+  </div>
+
+  <!-- Rooms -->
+  <div class="filter <%= selectedCategory === 'Rooms' ? 'active' : '' %>">
+    <a href="/listings?category=Rooms">
+      <i class="fa-solid fa-bed"></i>
+      <p>Rooms</p>
+    </a>
+  </div>
+
+  <!-- Mountain City -->
+  <div class="filter <%= selectedCategory === 'MountainCity' ? 'active' : '' %>">
+    <a href="/listings?category=MountainCity">
+      <i class="fa-solid fa-city"></i>
+      <p>Mountain City</p>
+    </a>
+  </div>
+
+  <!-- Mountain -->
+  <div class="filter <%= selectedCategory === 'Mountain' ? 'active' : '' %>">
+    <a href="/listings?category=Mountain">
+      <i class="fa-solid fa-mountain"></i>
+      <p>Mountain</p>
+    </a>
+  </div>
+
+  <!-- Amazing Pool -->
+  <div class="filter <%= selectedCategory === 'AmazingPool' ? 'active' : '' %>">
+    <a href="/listings?category=AmazingPool">
+      <i class="fa-solid fa-person-swimming"></i>
+      <p>Amazing Pool</p>
+    </a>
+  </div>
+
+  <!-- Castles -->
+  <div class="filter <%= selectedCategory === 'Castels' ? 'active' : '' %>">
+    <a href="/listings?category=Castels">
+      <i class="fa-solid fa-chess-rook"></i>
+      <p>Castles</p>
+    </a>
+  </div>
+
+  <!-- Camping -->
+  <div class="filter <%= selectedCategory === 'Camping' ? 'active' : '' %>">
+    <a href="/listings?category=Camping">
+      <i class="fa-solid fa-campground"></i>
+      <p>Camping</p>
+    </a>
+  </div>
+
+  <!-- Farms -->
+  <div class="filter <%= selectedCategory === 'Farms' ? 'active' : '' %>">
+    <a href="/listings?category=Farms">
+      <i class="fa-solid fa-tractor"></i>
+      <p>Farms</p>
+    </a>
+  </div>
+
+  <!-- Arctic -->
+  <div class="filter <%= selectedCategory === 'Arctic' ? 'active' : '' %>">
+    <a href="/listings?category=Arctic">
+      <i class="fa-solid fa-snowflake"></i>
+      <p>Arctic</p>
+    </a>
+  </div>
+
+  <!-- Domes -->
+  <div class="filter <%= selectedCategory === 'Domes' ? 'active' : '' %>">
+    <a href="/listings?category=Domes">
+      <i class="fa-solid fa-igloo"></i>
+      <p>Domes</p>
+    </a>
+  </div>
+
+  <!-- Tax Toggle -->
+  <div class="tax-toggle">
+    <div class="form-check-reverse form-switch">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="switchCheckDefault"
+      />
+      <label class="form-check-label" for="switchCheckDefault">
+        Display total after taxes
+      </label>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- SEARCH RESULTS -->
+
 <% if (typeof searchQuery !== "undefined" && searchQuery) { %>
+
   <div class="mt-4 mb-3">
     <h4>Search results for: "<%= searchQuery %>"</h4>
+
     <p class="text-muted">
       <%= allListings.length %> destinations found
     </p>
+
     <a href="/listings" class="btn btn-outline-dark btn-sm">
       Clear Search
     </a>
   </div>
+
 <% } %>
 
-<!-- No results message -->
+
+<!-- LISTINGS -->
+
 <% if (allListings.length === 0) { %>
 
   <div class="text-center mt-5">
@@ -101,40 +246,44 @@
 
 <% } else { %>
 
-  <!-- Display Listings -->
-  <div class="row row-cols-lg-3 row-cols-md-3 row-cols-sm-1 mt-3">
+  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
 
     <% for (let listing of allListings) { %>
 
-      <a href="/listings/<%= listing._id %>" class="listing_link">
+      <div class="col mb-4">
 
-        <div class="card col listing-card">
+        <a href="/listings/<%= listing._id %>" class="listing_link">
 
-          <img
-            src="<%= listing.image.url %>"
-            class="card-img-top"
-            alt="<%= listing.title %>"
-            style="height: 20rem"
-          />
+          <div class="card listing-card">
 
-          <div class="card-img-overlay"></div>
+            <img
+              src="<%= listing.image.url %>"
+              class="card-img-top"
+              alt="<%= listing.title %>"
+              style="height: 20rem"
+            />
 
-          <div class="card-body">
+            <div class="card-body">
 
-            <p class="card-text">
-              <b><%= listing.title %></b>
-              <br />
+              <p class="card-text">
 
-              &#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %>
-              /night
+                <b><%= listing.title %></b>
+                <br />
 
-              <i class="tax-info">&nbsp; +18% GST</i>
-            </p>
+                &#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %>
+                /night
+
+                <i class="tax-info">&nbsp; +18% GST</i>
+
+              </p>
+
+            </div>
 
           </div>
-        </div>
 
-      </a>
+        </a>
+
+      </div>
 
     <% } %>
 
@@ -143,150 +292,20 @@
 <% } %>
 
 
-<div id="filters">
-  <!-- Trending -->
-  <div class="filter <%= selectedCategory === 'Trending' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Trending"><i class="fa-solid fa-fire"></i></a>
-    </div>
-    <p>Trending</p>
-  </div>
-
-  <!-- Rooms -->
-  <div class="filter <%= selectedCategory === 'Rooms' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Rooms"><i class="fa-solid fa-bed"></i></a>
-    </div>
-    <p>Rooms</p>
-  </div>
-
-  <!-- Mountain City -->
-  <div
-    class="filter <%= selectedCategory === 'MountainCity' ? 'active' : '' %>"
-  >
-    <div>
-      <a href="/listings?category=MountainCity"
-        ><i class="fa-solid fa-city"></i
-      ></a>
-    </div>
-    <p>Mountain City</p>
-  </div>
-
-  <!-- Mountain -->
-  <div class="filter <%= selectedCategory === 'Mountain' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Mountain"
-        ><i class="fa-solid fa-mountain"></i
-      ></a>
-    </div>
-    <p>Mountain</p>
-  </div>
-
-  <!-- Amazing Pool -->
-  <div class="filter <%= selectedCategory === 'AmazingPool' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=AmazingPool"
-        ><i class="fa-solid fa-person-swimming"></i
-      ></a>
-    </div>
-    <p>Amazing Pool</p>
-  </div>
-
-  <!-- Castles -->
-  <div class="filter <%= selectedCategory === 'Castels' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Castels"
-        ><i class="fa-solid fa-chess-rook"></i
-      ></a>
-    </div>
-    <p>Castles</p>
-  </div>
-
-  <!-- Camping -->
-  <div class="filter <%= selectedCategory === 'Camping' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Camping"
-        ><i class="fa-solid fa-campground"></i
-      ></a>
-    </div>
-    <p>Camping</p>
-  </div>
-
-  <!-- Farms -->
-  <div class="filter <%= selectedCategory === 'Farms' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Farms"><i class="fa-solid fa-tractor"></i></a>
-    </div>
-    <p>Farms</p>
-  </div>
-
-  <!-- Arctic -->
-  <div class="filter <%= selectedCategory === 'Arctic' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Arctic"
-        ><i class="fa-solid fa-snowflake"></i
-      ></a>
-    </div>
-    <p>Arctic</p>
-  </div>
-
-  <!-- Domes -->
-  <div class="filter <%= selectedCategory === 'Domes' ? 'active' : '' %>">
-    <div>
-      <a href="/listings?category=Domes"><i class="fa-solid fa-igloo"></i></a>
-    </div>
-    <p>Domes</p>
-  </div>
-
-  <div class="tax-toggle">
-    <div class="form-check-reverse form-switch">
-      <input
-        class="form-check-input"
-        type="checkbox"
-        role="switch"
-        id="switchCheckDefault"
-      />
-      <label class="form-check-label" for="switchCheckDefault"
-        >Display total after taxes</label
-      >
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-lg-3 row-cols-md-3 row-cols-sm-1 mt-3">
-  <%for(let listing of allListings){%>
-  <a href="/listings/<%= listing._id  %>" class="listing_link">
-    <div class="card col listing-card">
-      <img
-        src="<%= listing.image.url  %>"
-        class="card-img-top"
-        alt="listing_image"
-        style="height: 20rem"
-      />
-      <div class="card-img-overlay"></div>
-      <div class="card-body">
-        <p class="card-text">
-          <b><%= listing.title %></b> <br />
-          &#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %>
-          /night
-          <i class="tax-info">&nbsp; +18% GST</i>
-        </p>
-      </div>
-    </div>
-  </a>
-  <%}%>
-</div>
+<!-- GST TOGGLE JAVASCRIPT -->
 
 <script>
-  let taxSwitch = document.getElementById("switchCheckDefault");
-  taxSwitch.addEventListener("click", () => {
-    let taxInfo = document.getElementsByClassName("tax-info");
-    for (info of taxInfo) {
-      if (info.style.display != "inline") {
-        info.style.display = "inline";
-      } else {
-        info.style.display = "none";
+  const taxSwitch = document.getElementById("switchCheckDefault");
+
+  if (taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+
+      const taxInfo = document.getElementsByClassName("tax-info");
+
+      for (let info of taxInfo) {
+        info.style.display = taxSwitch.checked ? "inline" : "none";
       }
-    }
-  });
+
+    });
+  }
 </script>
